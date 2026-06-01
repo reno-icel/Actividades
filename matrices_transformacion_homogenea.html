@@ -1,0 +1,459 @@
+
+<style>
+h2.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif)}
+.app{padding:1rem 0;max-width:680px}
+.tabs{display:flex;gap:6px;margin-bottom:1.25rem;flex-wrap:wrap}
+.tab{padding:7px 14px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:13px;cursor:pointer;background:var(--color-background-primary);color:var(--color-text-secondary);transition:all .18s}
+.tab.active{background:var(--color-background-info);color:var(--color-text-info);border-color:var(--color-border-info)}
+.section{display:none}.section.active{display:block}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:1rem}
+.card-title{font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:.6rem}
+.info-pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;background:var(--color-background-info);color:var(--color-text-info);margin-bottom:.5rem}
+p.desc{font-size:13px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:.75rem}
+.ctrl-row{display:flex;align-items:center;gap:10px;margin-bottom:.6rem;flex-wrap:wrap}
+.ctrl-row label{font-size:12px;color:var(--color-text-secondary);min-width:100px}
+.ctrl-row input[type=range]{flex:1;min-width:80px}
+.ctrl-row span.val{font-size:12px;font-weight:500;min-width:40px;text-align:right;color:var(--color-text-primary)}
+.matrix-display{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;margin:.75rem 0}
+.mat{font-size:12px;font-family:var(--font-mono,monospace);background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:.5rem .75rem;line-height:1.8;color:var(--color-text-primary)}
+.mat .hl-r{color:#3B8BD4}.mat .hl-t{color:#D85A30}.mat .hl-g{color:#639922}
+.mat .hl-zero{color:var(--color-text-secondary)}
+.mat-label{font-size:11px;color:var(--color-text-secondary);margin-bottom:3px}
+.eq-sign{font-size:20px;align-self:center;color:var(--color-text-secondary);padding-top:1.2rem}
+canvas{border-radius:var(--border-radius-md);background:var(--color-background-secondary);display:block;width:100%}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:.5rem}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--color-text-secondary)}
+.leg-dot{width:10px;height:10px;border-radius:50%}
+.quiz-q{font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:.75rem;line-height:1.5}
+.quiz-opts{display:flex;flex-direction:column;gap:6px;margin-bottom:.75rem}
+.quiz-opt{padding:9px 14px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:13px;cursor:pointer;background:var(--color-background-primary);color:var(--color-text-primary);text-align:left;transition:all .15s}
+.quiz-opt:hover{background:var(--color-background-secondary)}
+.quiz-opt.correct{background:var(--color-background-success);border-color:var(--color-border-success);color:var(--color-text-success)}
+.quiz-opt.wrong{background:var(--color-background-danger);border-color:var(--color-border-danger);color:var(--color-text-danger)}
+.feedback{font-size:12px;padding:8px 10px;border-radius:var(--border-radius-md);margin-bottom:.5rem;line-height:1.5}
+.feedback.ok{background:var(--color-background-success);color:var(--color-text-success)}
+.feedback.no{background:var(--color-background-danger);color:var(--color-text-danger)}
+.badge-row{display:flex;gap:8px;margin-bottom:.6rem;flex-wrap:wrap}
+.badge{font-size:11px;padding:3px 9px;border-radius:20px;border:0.5px solid}
+.badge-r{background:var(--color-background-info);color:var(--color-text-info);border-color:var(--color-border-info)}
+.badge-t{background:var(--color-background-warning);color:var(--color-text-warning);border-color:var(--color-border-warning)}
+.badge-g{background:var(--color-background-success);color:var(--color-text-success);border-color:var(--color-border-success)}
+.compose-step{border-left:2px solid var(--color-border-info);padding-left:10px;margin-bottom:.75rem}
+.compose-step-title{font-size:12px;font-weight:500;color:var(--color-text-info);margin-bottom:4px}
+select{padding:5px 8px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:12px;background:var(--color-background-primary);color:var(--color-text-primary)}
+button.btn{padding:7px 14px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:12px;cursor:pointer;background:var(--color-background-primary);color:var(--color-text-primary)}
+button.btn:hover{background:var(--color-background-secondary)}
+</style>
+
+<h2 class="sr-only">Explorador interactivo de matrices de transformación homogénea: visualiza geometría, composición y aplicaciones en robótica</h2>
+<div class="app">
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('geo')">3.1 Significado geométrico</button>
+    <button class="tab" onclick="showTab('comp')">3.2 Composición</button>
+    <button class="tab" onclick="showTab('app')">3.3 Aplicaciones</button>
+    <button class="tab" onclick="showTab('quiz')">Ejercicios</button>
+  </div>
+
+  <!-- TAB 3.1 -->
+  <div class="section active" id="tab-geo">
+    <div class="card">
+      <span class="info-pill">Concepto clave</span>
+      <div class="card-title">Estructura de la matriz 4×4</div>
+      <p class="desc">Una MTH combina rotación y traslación en una sola matriz. Ajusta los controles y observa cómo cambia la representación.</p>
+      <div class="badge-row">
+        <span class="badge badge-r">R (3×3) — rotación</span>
+        <span class="badge badge-t">t (3×1) — traslación</span>
+        <span class="badge badge-g">[0 0 0 1] — perspectiva</span>
+      </div>
+      <div class="ctrl-row"><label>Rotación Z (θ)</label><input type="range" id="ang" min="-180" max="180" value="0" oninput="updateGeo()"><span class="val" id="ang-v">0°</span></div>
+      <div class="ctrl-row"><label>Traslación X</label><input type="range" id="tx" min="-4" max="4" step="0.5" value="0" oninput="updateGeo()"><span class="val" id="tx-v">0</span></div>
+      <div class="ctrl-row"><label>Traslación Y</label><input type="range" id="ty" min="-4" max="4" step="0.5" value="0" oninput="updateGeo()"><span class="val" id="ty-v">0</span></div>
+      <div class="matrix-display" id="mat-geo"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Visualización 2D (plano XY)</div>
+      <canvas id="cv-geo" height="260"></canvas>
+      <div class="legend">
+        <div class="leg-item"><div class="leg-dot" style="background:#888"></div>Sistema original</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#3B8BD4"></div>Eje X' (columna 1 de R)</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#D85A30"></div>Eje Y' (columna 2 de R)</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#639922"></div>Origen trasladado t</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#7C3AED"></div>Punto P transformado</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3.2 -->
+  <div class="section" id="tab-comp">
+    <div class="card">
+      <span class="info-pill">No conmutatividad</span>
+      <div class="card-title">Composición de transformaciones</div>
+      <p class="desc">Selecciona dos transformaciones. Observa que T₂·T₁ ≠ T₁·T₂ cuando son de tipo diferente.</p>
+      <div class="ctrl-row">
+        <label>T₁ (primera)</label>
+        <select id="t1" onchange="updateComp()">
+          <option value="rz30">Rot. Z 30°</option>
+          <option value="rz90">Rot. Z 90°</option>
+          <option value="tx2">Traslación X +2</option>
+          <option value="ty2">Traslación Y +2</option>
+          <option value="ry45">Rot. Y 45°</option>
+        </select>
+        <label style="min-width:60px">T₂ (segunda)</label>
+        <select id="t2" onchange="updateComp()">
+          <option value="tx2">Traslación X +2</option>
+          <option value="rz90">Rot. Z 90°</option>
+          <option value="rz30">Rot. Z 30°</option>
+          <option value="ty2">Traslación Y +2</option>
+          <option value="ry45">Rot. Y 45°</option>
+        </select>
+      </div>
+      <div id="comp-steps"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Resultado visual — T₂·T₁ vs T₁·T₂</div>
+      <canvas id="cv-comp" height="260"></canvas>
+      <div class="legend">
+        <div class="leg-item"><div class="leg-dot" style="background:#888"></div>Original</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#3B8BD4"></div>T₂·T₁</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#D85A30"></div>T₁·T₂</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3.3 -->
+  <div class="section" id="tab-app">
+    <div class="card">
+      <span class="info-pill">Robótica</span>
+      <div class="card-title">Brazo robótico planar 2-DOF</div>
+      <p class="desc">Mueve las articulaciones. La MTH resultante ⁰T₂ = ⁰T₁ · ¹T₂ da la posición del efector final respecto a la base.</p>
+      <div class="ctrl-row"><label>θ₁ (articulación 1)</label><input type="range" id="th1" min="-150" max="150" value="30" oninput="updateRobot()"><span class="val" id="th1-v">30°</span></div>
+      <div class="ctrl-row"><label>θ₂ (articulación 2)</label><input type="range" id="th2" min="-150" max="150" value="45" oninput="updateRobot()"><span class="val" id="th2-v">45°</span></div>
+      <div class="ctrl-row"><label>L₁ (eslabón 1)</label><input type="range" id="l1" min="1" max="5" step="0.5" value="3" oninput="updateRobot()"><span class="val" id="l1-v">3</span></div>
+      <div class="ctrl-row"><label>L₂ (eslabón 2)</label><input type="range" id="l2" min="1" max="4" step="0.5" value="2" oninput="updateRobot()"><span class="val" id="l2-v">2</span></div>
+      <div class="matrix-display" id="mat-robot"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Cinemática directa</div>
+      <canvas id="cv-robot" height="280"></canvas>
+      <div class="legend">
+        <div class="leg-item"><div class="leg-dot" style="background:#3B8BD4"></div>Eslabón 1</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#D85A30"></div>Eslabón 2</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#639922"></div>Efector final</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB QUIZ -->
+  <div class="section" id="tab-quiz">
+    <div class="card" id="quiz-card">
+      <span class="info-pill">Autoevaluación</span>
+      <div id="quiz-inner"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DEG=Math.PI/180;
+const c=a=>Math.cos(a*DEG), s=a=>Math.sin(a*DEG);
+const f2=x=>x.toFixed(2);
+
+// ── Matrix math ───────────────────────────────────────────────────────────────
+function identity(){return [[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]];}
+function rzMat(a){return [[c(a),-s(a),0,0],[s(a),c(a),0,0],[0,0,1,0],[0,0,0,1]];}
+function ryMat(a){return [[c(a),0,s(a),0],[0,1,0,0],[-s(a),0,c(a),0],[0,0,0,1]];}
+function tMat(x,y,z){return [[1,0,0,x],[0,1,0,y],[0,0,1,z],[0,0,0,1]];}
+function mmul(A,B){
+  let R=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
+  for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)R[i][j]+=A[i][k]*B[k][j];
+  return R;
+}
+function applyT(T,[x,y,z]){
+  let v=[x,y,z,1];
+  return [0,1,2].map(i=>T[i].reduce((s,a,k)=>s+a*v[k],0));
+}
+const transforms={
+  rz30:()=>rzMat(30),rz90:()=>rzMat(90),
+  tx2:()=>tMat(2,0,0),ty2:()=>tMat(0,2,0),
+  ry45:()=>ryMat(45)
+};
+
+// ── Canvas helpers ────────────────────────────────────────────────────────────
+function getCtx(id){
+  const cv=document.getElementById(id);
+  const W=cv.offsetWidth||640;
+  cv.width=W; cv.height=cv.height||260;
+  return {ctx:cv.getContext('2d'),W,H:cv.height};
+}
+function isDark(){return window.matchMedia('(prefers-color-scheme:dark)').matches;}
+function gridColor(){return isDark()?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.07)';}
+function textColor(){return isDark()?'#c2c0b6':'#1E293B';}
+function mutedColor(){return isDark()?'rgba(255,255,255,0.35)':'rgba(0,0,0,0.3)';}
+
+function drawGrid(ctx,W,H,cx,cy,sc){
+  ctx.strokeStyle=gridColor();ctx.lineWidth=0.5;
+  for(let i=-10;i<=10;i++){
+    let x=cx+i*sc,y=cy+i*sc;
+    ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();
+  }
+  ctx.strokeStyle=mutedColor();ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(0,cy);ctx.lineTo(W,cy);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx,0);ctx.lineTo(cx,H);ctx.stroke();
+}
+function drawAxis(ctx,ox,oy,dx,dy,color,label,sc){
+  ctx.strokeStyle=color;ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(ox+dx*sc,oy-dy*sc);ctx.stroke();
+  ctx.fillStyle=color;ctx.font='bold 11px var(--font-sans,sans-serif)';
+  ctx.fillText(label,ox+dx*sc+4,oy-dy*sc-2);
+}
+function drawArrow(ctx,x1,y1,x2,y2,col){
+  const a=Math.atan2(y2-y1,x2-x1),h=10,w=5;
+  ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-h*Math.cos(a-w),y2-h*Math.sin(a-w));
+  ctx.lineTo(x2-h*Math.cos(a+w),y2-h*Math.sin(a+w));
+  ctx.closePath();ctx.fill();
+}
+function dot(ctx,x,y,r,col,label){
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();
+  if(label){ctx.fillStyle=col;ctx.font='bold 11px var(--font-sans,sans-serif)';ctx.fillText(label,x+r+3,y-r);}
+}
+
+// ── Matrix HTML ───────────────────────────────────────────────────────────────
+function matHTML(M,label){
+  const rows=M.map(row=>{
+    return row.map((v,j)=>{
+      const val=f2(v);
+      if(j<3&&[0,1,2].includes(j)&&Math.abs(v)>0.001)
+        return `<span class="${j<3?'hl-r':''}">${val}</span>`;
+      if(j===3&&[0,1,2].includes(M.indexOf(row.slice())))
+        return `<span class="hl-t">${val}</span>`;
+      if(Math.abs(v)<0.0001) return `<span class="hl-zero">0</span>`;
+      return val;
+    }).join('  ');
+  }).join('\n');
+  // Recolor properly by position
+  const lines=M.map((row,i)=>
+    row.map((v,j)=>{
+      const val=f2(Math.abs(v)<0.0001?0:v);
+      if(i<3&&j<3) return `<span class="hl-r">${val}</span>`;
+      if(i<3&&j===3) return `<span class="hl-t">${val}</span>`;
+      if(i===3) return `<span class="hl-zero">${val}</span>`;
+      return val;
+    }).join('  ')
+  );
+  return `<div><div class="mat-label">${label}</div><pre class="mat">${lines.join('\n')}</pre></div>`;
+}
+
+// ── TAB 3.1 GEO ──────────────────────────────────────────────────────────────
+function updateGeo(){
+  const ang=+document.getElementById('ang').value;
+  const tx=+document.getElementById('tx').value;
+  const ty=+document.getElementById('ty').value;
+  document.getElementById('ang-v').textContent=ang+'°';
+  document.getElementById('tx-v').textContent=tx;
+  document.getElementById('ty-v').textContent=ty;
+  const T=mmul(tMat(tx,ty,0),rzMat(ang));
+  document.getElementById('mat-geo').innerHTML=matHTML(T,'T = Tras · Rot');
+  drawGeo(T,tx,ty);
+}
+function drawGeo(T,tx,ty){
+  const {ctx,W,H}=getCtx('cv-geo');
+  const cx=W/2,cy=H/2,sc=30;
+  ctx.clearRect(0,0,W,H);
+  drawGrid(ctx,W,H,cx,cy,sc);
+  // original axes gray
+  drawAxis(ctx,cx,cy,1,0,mutedColor(),'X',sc);
+  drawAxis(ctx,cx,cy,0,1,mutedColor(),'Y',sc);
+  // new axes from translation origin
+  const ox=cx+tx*sc, oy=cy-ty*sc;
+  const ax1=[T[0][0],T[1][0]], ax2=[T[0][1],T[1][1]];
+  drawArrow(ctx,ox,oy,ox+ax1[0]*sc,oy-ax1[1]*sc,'#3B8BD4');
+  ctx.fillStyle='#3B8BD4';ctx.font='bold 11px sans-serif';ctx.fillText("X'",ox+ax1[0]*sc+4,oy-ax1[1]*sc);
+  drawArrow(ctx,ox,oy,ox+ax2[0]*sc,oy-ax2[1]*sc,'#D85A30');
+  ctx.fillStyle='#D85A30';ctx.font='bold 11px sans-serif';ctx.fillText("Y'",ox+ax2[0]*sc+4,oy-ax2[1]*sc);
+  // origin dot
+  dot(ctx,ox,oy,5,'#639922',"t=("+tx+","+ty+")");
+  // transform point P=(1,1,0)
+  const P=applyT(T,[1,1,0]);
+  dot(ctx,cx+P[0]*sc,cy-P[1]*sc,5,'#7C3AED',"P'");
+  dot(ctx,cx+1*sc,cy-1*sc,4,mutedColor(),'P');
+  ctx.strokeStyle=mutedColor();ctx.setLineDash([3,3]);ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(cx+sc,cy-sc);ctx.lineTo(cx+P[0]*sc,cy-P[1]*sc);ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+// ── TAB 3.2 COMP ─────────────────────────────────────────────────────────────
+const tLabels={rz30:'Rot. Z 30°',rz90:'Rot. Z 90°',tx2:'Traslación X+2',ty2:'Traslación Y+2',ry45:'Rot. Y 45°'};
+function updateComp(){
+  const k1=document.getElementById('t1').value;
+  const k2=document.getElementById('t2').value;
+  const T1=transforms[k1](), T2=transforms[k2]();
+  const T2T1=mmul(T2,T1), T1T2=mmul(T1,T2);
+  const same=T2T1.every((r,i)=>r.every((v,j)=>Math.abs(v-T1T2[i][j])<0.001));
+  document.getElementById('comp-steps').innerHTML=`
+    <div class="compose-step">
+      <div class="compose-step-title">T₁: ${tLabels[k1]}</div>
+      ${matHTML(T1,'T₁')}
+    </div>
+    <div class="compose-step">
+      <div class="compose-step-title">T₂: ${tLabels[k2]}</div>
+      ${matHTML(T2,'T₂')}
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      ${matHTML(T2T1,'T₂·T₁ (aplicar T₁ primero)')}
+      ${matHTML(T1T2,'T₁·T₂ (aplicar T₂ primero)')}
+    </div>
+    <div class="feedback ${same?'ok':'no'}" style="margin-top:8px">
+      ${same?'✓ En este caso T₂·T₁ = T₁·T₂ (ambas transformaciones conmutan)':'✗ T₂·T₁ ≠ T₁·T₂ — el orden importa en transformaciones no conmutativas'}
+    </div>`;
+  drawComp(T2T1,T1T2);
+}
+function drawComp(A,B){
+  const {ctx,W,H}=getCtx('cv-comp');
+  const cx=W/2,cy=H/2,sc=28;
+  ctx.clearRect(0,0,W,H);
+  drawGrid(ctx,W,H,cx,cy,sc);
+  // base frame
+  drawArrow(ctx,cx,cy,cx+sc,cy,mutedColor());
+  drawArrow(ctx,cx,cy,cx,cy-sc,mutedColor());
+  const pts=[[1,0,0],[0,1,0],[0,0,0],[1,1,0]];
+  function drawFrame(T,col,label){
+    const ox=cx+T[0][3]*sc, oy=cy-T[1][3]*sc;
+    drawArrow(ctx,ox,oy,ox+T[0][0]*sc,oy-T[1][0]*sc,col);
+    drawArrow(ctx,ox,oy,ox+T[0][1]*sc,oy-T[1][1]*sc,col);
+    dot(ctx,ox,oy,4,col,label);
+  }
+  drawFrame(A,'#3B8BD4','T₂·T₁');
+  drawFrame(B,'#D85A30','T₁·T₂');
+}
+
+// ── TAB 3.3 ROBOT ────────────────────────────────────────────────────────────
+function updateRobot(){
+  const th1=+document.getElementById('th1').value;
+  const th2=+document.getElementById('th2').value;
+  const l1=+document.getElementById('l1').value;
+  const l2=+document.getElementById('l2').value;
+  document.getElementById('th1-v').textContent=th1+'°';
+  document.getElementById('th2-v').textContent=th2+'°';
+  document.getElementById('l1-v').textContent=l1;
+  document.getElementById('l2-v').textContent=l2;
+  const T1=mmul(rzMat(th1),tMat(l1,0,0));
+  const T2=mmul(rzMat(th2),tMat(l2,0,0));
+  const T=mmul(T1,T2);
+  document.getElementById('mat-robot').innerHTML=
+    matHTML(T1,'⁰T₁')+
+    `<div class="eq-sign">·</div>`+
+    matHTML(T2,'¹T₂')+
+    `<div class="eq-sign">=</div>`+
+    matHTML(T,'⁰T₂ (resultado)');
+  drawRobot(th1,th2,l1,l2,T);
+}
+function drawRobot(th1,th2,l1,l2,T){
+  const {ctx,W,H}=getCtx('cv-robot');
+  const cx=W/2,cy=H*0.6,sc=30;
+  ctx.clearRect(0,0,W,H);
+  drawGrid(ctx,W,H,cx,cy,sc);
+  // base
+  ctx.fillStyle=mutedColor();
+  ctx.fillRect(cx-18,cy,36,8);
+  // joint 1 -> end of link 1
+  const j1x=cx, j1y=cy;
+  const a1=(th1)*DEG;
+  const e1x=j1x+l1*Math.cos(a1)*sc, e1y=j1y-l1*Math.sin(a1)*sc;
+  // link 1
+  ctx.strokeStyle='#3B8BD4';ctx.lineWidth=5;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(j1x,j1y);ctx.lineTo(e1x,e1y);ctx.stroke();
+  // joint 1 dot
+  dot(ctx,j1x,j1y,6,'#3B8BD4');
+  // link 2
+  const a2=(th1+th2)*DEG;
+  const e2x=e1x+l2*Math.cos(a2)*sc, e2y=e1y-l2*Math.sin(a2)*sc;
+  ctx.strokeStyle='#D85A30';ctx.lineWidth=4;
+  ctx.beginPath();ctx.moveTo(e1x,e1y);ctx.lineTo(e2x,e2y);ctx.stroke();
+  dot(ctx,e1x,e1y,6,'#D85A30');
+  // effector
+  dot(ctx,e2x,e2y,8,'#639922','Efector');
+  // workspace trace (circle)
+  const rmax=(l1+l2)*sc;
+  ctx.strokeStyle='rgba(100,180,100,0.15)';ctx.lineWidth=1;ctx.setLineDash([4,4]);
+  ctx.beginPath();ctx.arc(cx,cy,rmax,0,Math.PI*2);ctx.stroke();
+  ctx.setLineDash([]);
+  // readout
+  const px=f2(T[0][3]), py=f2(T[1][3]);
+  ctx.fillStyle=textColor();ctx.font='12px var(--font-sans,sans-serif)';
+  ctx.fillText(`px = ${px}  |  py = ${py}`,12,H-12);
+}
+
+// ── QUIZ ─────────────────────────────────────────────────────────────────────
+const questions=[
+  {q:"¿Cuántas filas y columnas tiene una matriz de transformación homogénea estándar?",
+   opts:["3×3","4×4","3×4","4×3"],ans:1,
+   exp:"Es siempre 4×4: bloque R(3×3) + vector t(3×1) + fila perspectiva [0 0 0 1]."},
+  {q:"En la MTH, ¿qué representa la submatriz R (3×3) superior izquierda?",
+   opts:["Traslación","Escala","Rotación y orientación","Perspectiva"],ans:2,
+   exp:"Cada columna de R es un versor que indica la dirección de los ejes x', y', z' del nuevo sistema."},
+  {q:"Si T₁ = Traslación(2,0,0) y T₂ = RotZ(90°), ¿qué afirmación es correcta?",
+   opts:["T₁·T₂ = T₂·T₁","T₁·T₂ ≠ T₂·T₁","Son siempre iguales","No se puede calcular"],ans:1,
+   exp:"Rotación y traslación no conmutan. El orden de multiplicación determina la transformación final."},
+  {q:"Para un punto P=(x,y,z), su representación en coordenadas homogéneas es:",
+   opts:["(x,y,z)","(x,y,z,0)","(x,y,z,1)","(x,y,z,w) con w cualquiera"],ans:2,
+   exp:"Se agrega un 1 como cuarta componente: P̃ = (x, y, z, 1)ᵀ. Esto permite incluir la traslación en la multiplicación."},
+  {q:"En cinemática de robots, si tienes articulaciones 1, 2, 3, ¿cómo se calcula la pose del efector final respecto a la base?",
+   opts:["T = T₁ + T₂ + T₃","T = T₁ · T₂ · T₃","T = T₃ · T₂ · T₁","T = T₁ / T₂ / T₃"],ans:2,
+   exp:"Se multiplica en orden inverso: primero la articulación más distal. ⁰T₃ = ⁰T₁ · ¹T₂ · ²T₃."},
+];
+let qIdx=0, answered=false;
+function renderQuiz(){
+  const q=questions[qIdx];
+  answered=false;
+  document.getElementById('quiz-inner').innerHTML=`
+    <p style="font-size:11px;color:var(--color-text-secondary);margin-bottom:.75rem">Pregunta ${qIdx+1} de ${questions.length}</p>
+    <div class="quiz-q">${q.q}</div>
+    <div class="quiz-opts">${q.opts.map((o,i)=>`<button class="quiz-opt" onclick="answer(${i})">${String.fromCharCode(65+i)}) ${o}</button>`).join('')}</div>
+    <div id="qfeedback"></div>
+    <div style="display:flex;gap:8px;margin-top:.5rem">
+      ${qIdx>0?`<button class="btn" onclick="prevQ()">← Anterior</button>`:''}
+      ${qIdx<questions.length-1?`<button class="btn" onclick="nextQ()">Siguiente →</button>`:''}
+    </div>`;
+}
+function answer(i){
+  if(answered)return; answered=true;
+  const q=questions[qIdx];
+  document.querySelectorAll('.quiz-opt').forEach((b,j)=>{
+    b.disabled=true;
+    if(j===q.ans)b.classList.add('correct');
+    if(j===i&&i!==q.ans)b.classList.add('wrong');
+  });
+  document.getElementById('qfeedback').innerHTML=
+    `<div class="feedback ${i===q.ans?'ok':'no'}">${i===q.ans?'✓ Correcto — ':'✗ Incorrecto — '}${q.exp}</div>`;
+}
+function nextQ(){if(qIdx<questions.length-1){qIdx++;renderQuiz();}}
+function prevQ(){if(qIdx>0){qIdx--;renderQuiz();}}
+
+// ── Tab switching ─────────────────────────────────────────────────────────────
+function showTab(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  event.target.classList.add('active');
+  if(id==='geo')updateGeo();
+  if(id==='comp')updateComp();
+  if(id==='app')updateRobot();
+  if(id==='quiz')renderQuiz();
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+updateGeo();
+window.addEventListener('resize',()=>{
+  const active=document.querySelector('.section.active');
+  if(!active)return;
+  const id=active.id.replace('tab-','');
+  if(id==='geo')updateGeo();
+  if(id==='comp')updateComp();
+  if(id==='app')updateRobot();
+});
+</script>
